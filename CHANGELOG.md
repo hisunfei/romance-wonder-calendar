@@ -366,6 +366,24 @@
 
 **验证**：`content/pipeline-test.mjs` 10/10 通过；真实 SMTP 发信测试返回 `dryRun:false`（授权码有效，邮件已发出）；定时任务 nextRunAt 落在 07:00；推送前复核 git 索引无敏感文件。
 
+## 第十六轮 · 三按钮就地展开 + 缓存根因修复（2026-12-01）
+
+**主题**：修复「三个功能点了没反应、只有粗糙按钮」，把三个按钮改成就地展开的完整功能卡片。
+
+**根因**：浏览器缓存了旧版 `app.js`——HTML 是新版（有按钮），脚本却被 `SimpleHTTPRequestHandler` 的启发式缓存留成旧版（无事件绑定），所以点了没反应。实测强制加 `?v=` 刷新后按钮正常、控制台无错。
+
+**做了什么**：
+- `start.py`：`QuietHandler` override `end_headers()`，统一发 `Cache-Control: no-store`，覆盖全部静态资源与 API；skill 镜像 `serve.mjs` 的 `writeHead` 同步加该头。改完前端普通刷新即生效。
+- `site/index.html`：新增 `#emailPanel`，把详情页 `#subForm` / `#subManage` 整块搬入（id 全保留，订阅逻辑零改动），附 `.ics` 下载；`#agentPanel` 补三步安装步骤；`#sponsorPanel` 收款码加 `onerror` 降级（skill 包不含收款码）；**删除**详情页整个旧订阅区（两套邮箱表单 / 两套 agent 指令是混乱源）。
+- `site/app.js`：新增 `INFO_PANELS` / `PANEL_TRIGGERS`，`toggleInfoPanel()` 纳入三面板互斥；`focusEmailSubscribe()` 改为 `openEmailPanel()` 就地展开不切视图（消除滚动竞争）；删 `renderSubscribe()` 与闲置 import；退订链接分支改为就地展开邮箱卡；agent 按钮不再自动复制（反馈原本打在面板内另一按钮上），只留卡内按钮点谁谁变。
+- `site/styles.css`：`.info-panel` 加紫色顶边、淡阴影与展开动画，`.action-btn[aria-expanded="true"]` 选中高亮，新增 `.install-steps` / `.panel-extra`，移动端面板 padding 收窄。
+
+**为什么**：功能在后端是通的，缺的是"能被看到、能被感知"——缓存让脚本失效，薄交互让按钮像摆设。先修缓存根因，再把每个按钮做成真正可用的卡片，删掉重复入口。
+
+**关键决策**：缓存用 `no-store` 而非 URL 版本号（一处覆盖全部资源、今后改前端不用 bump）；邮箱卡直接复用现有表单 id，订阅四函数零改动；详情页旧订阅区整体删除，仅保留 `.ics` 下载到邮箱卡。
+
+**验证**：六套测试全绿（19/20/24/10/8/22）；浏览器实测（普通刷新不加 query）三按钮均正常响应——邮箱卡展开+输入框聚焦+提交+状态回显+刷新保持+退订、agent 卡三步+复制反馈落在被点按钮、赞赏卡双收款码加载、三卡互斥与 Esc 关闭、详情页无旧订阅区、控制台无错；`curl -I` 确认 `Cache-Control: no-store`。
+
 ## 待续
 
 下一轮的变化追加在本文件末尾，格式沿用「轮次标题 + 主题 / 做了什么 / 为什么 / 关键决策 / 修复 / 验证」。
