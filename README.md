@@ -430,7 +430,7 @@ node knowledge/params-test.mjs   # 参数化定义，22 项
 
 **订阅与退订**
 
-- 网页顶部三个按钮：订阅到邮箱（聚焦邮箱表单）、订阅到 agent（复制安装 skill 的一句话 + GitHub 点星）、赞赏（展示微信与支付宝收款码）。
+- 网页顶部三个按钮，点击就地展开完整卡片：订阅到邮箱（卡片内直接填邮箱并提交、显示订阅状态与退订，附 .ics 下载）、订阅到 agent（三步安装步骤 + 一键复制 + GitHub 点星）、赞赏（微信与支付宝收款码）。三个卡片互斥，点其他按钮或按 Esc 收起。
 - 网页详情页底部提交邮箱、渠道，投递时间固定每天早上 7:00，走 `POST /api/subscriptions`。
 - 成功后返回一次性退订 token，浏览器存在 localStorage；`GET /api/subscriptions/me?token=` 用来恢复订阅状态。
 - 每封邮件末尾带退订链接，打开 `/site/index.html?unsubscribe=<token>` 会自动退订。
@@ -457,7 +457,8 @@ node notify/deliver.mjs --slot=07:00   # 只投递选了 07:00 的订阅者
 **开源与安装**
 
 - 仓库：`https://github.com/hisunfei/romance-wonder-calendar`（公开）。网页上有点星按钮。
-- 别人安装：下载 `dist/romance-day.zip`，解压到 `~/.workbuddy/skills/romance-day/`，重启 WorkBuddy。网页「订阅到 agent 提醒」按钮会复制这句安装指令。
+- 别人安装：下载 `dist/romance-day.zip`，解压到 `~/.workbuddy/skills/romance-day/`，重启 WorkBuddy。网页「订阅到 agent 提醒」卡片里的「复制安装指令」按钮会复制这句话。
+- 静态资源发 `Cache-Control: no-store`（`start.py` / `serve.mjs`），代码更新后普通刷新即生效，不会被浏览器缓存成旧脚本。
 - 收款码在 `site/assets/`，只在本机网页展示，不进公开仓库。
 
 **年付占位**
