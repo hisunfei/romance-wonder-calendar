@@ -16,10 +16,45 @@
 
 <!-- ============ 三个行动按钮 ============ -->
 <div class="action-bar">
-  <button id="btnSubscribeEmail" class="action-btn primary" type="button">订阅到邮箱</button>
+  <button id="btnSubscribeEmail" class="action-btn primary" type="button" aria-expanded="false" aria-controls="emailPanel">订阅到邮箱</button>
   <button id="btnSubscribeAgent" class="action-btn" type="button" aria-expanded="false" aria-controls="agentPanel">订阅到 agent 提醒</button>
   <button id="btnSponsor" class="action-btn" type="button" aria-expanded="false" aria-controls="sponsorPanel">赞赏</button>
 </div>
+
+<!-- 邮箱订阅：就地展开的完整卡片 -->
+<section id="emailPanel" class="info-panel" hidden>
+  <div class="info-panel-head">
+    <h2>订阅到邮箱</h2>
+    <button class="panel-close" type="button" data-close="emailPanel" aria-label="关闭">×</button>
+  </div>
+  <p class="panel-lead">填一次就好：每天早上 7:00 收到当天的奇观，退订链接在每封邮件末尾。</p>
+  <form id="subForm" class="sub-form">
+    <div class="sub-form-row">
+      <label class="field">邮箱
+        <input id="subEmail" type="email" required placeholder="you@example.com" autocomplete="email">
+      </label>
+      <label class="field">投递时间
+        <span class="field-static">每天早上 7:00</span>
+      </label>
+    </div>
+    <div class="sub-form-row">
+      <label class="field field-check"><input id="subChannelEmail" type="checkbox" checked> 每天一封邮件</label>
+      <label class="field field-check"><input id="subChannelAgent" type="checkbox"> 同时登记 agent 渠道（配合本机定时任务）</label>
+    </div>
+    <div class="sub-form-actions">
+      <button id="subSubmit" class="sub-btn primary" type="submit">订阅到邮箱</button>
+      <button id="subAnnual" class="sub-btn" type="button">年付 · 通过付费 skill 开通</button>
+    </div>
+    <div id="subStatus" class="sub-status"></div>
+  </form>
+  <div class="panel-extra">
+    <button id="subCalendarDownload" class="sub-btn" type="button">下载未来 90 天日历 (.ics)</button>
+  </div>
+  <div id="subManage" class="sub-manage" hidden>
+    <span id="subManageInfo"></span>
+    <button id="subUnsubscribe" class="sub-btn" type="button">退订</button>
+  </div>
+</section>
 
 <!-- agent 安装与点星 -->
 <section id="agentPanel" class="info-panel" hidden>
@@ -27,7 +62,12 @@
     <h2>订阅到 agent 提醒</h2>
     <button class="panel-close" type="button" data-close="agentPanel" aria-label="关闭">×</button>
   </div>
-  <p class="panel-lead">复制下面这句话发给 WorkBuddy，它会自动安装这个 skill，每天早上 7 点为你播报当天的奇观。</p>
+  <p class="panel-lead">安装这个 skill 后，WorkBuddy 会在每天 7:00 把当天奇观播报给你。三步完成：</p>
+  <ol class="install-steps">
+    <li>点下面的「复制安装指令」</li>
+    <li>把指令发给 WorkBuddy，它会自动下载并安装 skill</li>
+    <li>重启 WorkBuddy，每天早上 7:00 即可收到播报</li>
+  </ol>
   <div id="agentInstallLine" class="install-line"></div>
   <button id="btnCopyInstall" class="sub-btn primary" type="button">复制安装指令</button>
   <div class="panel-divider"></div>
@@ -44,11 +84,11 @@
   <p class="panel-lead">如果每天的奇观让你抬头看过一次天空，欢迎请作者喝杯咖啡。</p>
   <div class="qr-grid">
     <figure class="qr-card">
-      <img src="./assets/wechat-pay.JPG" alt="微信收款码">
+      <img src="./assets/wechat-pay.JPG" alt="微信收款码" onerror="this.style.display='none';this.nextElementSibling.textContent='微信（本机收款码）'">
       <figcaption>微信</figcaption>
     </figure>
     <figure class="qr-card">
-      <img src="./assets/alipay-pay.PNG" alt="支付宝收款码">
+      <img src="./assets/alipay-pay.PNG" alt="支付宝收款码" onerror="this.style.display='none';this.nextElementSibling.textContent='支付宝（本机收款码）'">
       <figcaption>支付宝</figcaption>
     </figure>
   </div>
@@ -122,55 +162,6 @@
     <div id="todayMeta" class="meta"></div>
     <div id="todayLayers" class="layers"></div>
     <div id="todayAlso" class="also"></div>
-  </section>
-
-  <section class="block">
-    <div class="block-head">
-      <h2>订阅</h2>
-      <span>选一种方式，让奇观主动找到你</span>
-    </div>
-    <div class="sub-grid">
-      <article class="sub-card">
-        <div class="sub-name">邮件提醒</div>
-        <div id="subEmailSubject" class="sub-detail">—</div>
-        <button id="subEmailCopy" class="sub-btn" type="button">复制邮件内容</button>
-      </article>
-      <article class="sub-card">
-        <div class="sub-name">添加日历</div>
-        <div id="subCalendarCount" class="sub-detail">—</div>
-        <button id="subCalendarDownload" class="sub-btn" type="button">下载订阅文件</button>
-      </article>
-      <article class="sub-card">
-        <div class="sub-name">加入 agent 定时提醒</div>
-        <div class="sub-detail">复制指令，让 agent 每天早 7 点播报当天的奇观</div>
-        <button id="subAgentCopy" class="sub-btn" type="button">复制 agent 指令</button>
-      </article>
-    </div>
-
-    <form id="subForm" class="sub-form">
-      <div class="sub-form-row">
-        <label class="field">邮箱
-          <input id="subEmail" type="email" required placeholder="you@example.com" autocomplete="email">
-        </label>
-        <label class="field">投递时间
-          <span class="field-static">每天早上 7:00</span>
-        </label>
-      </div>
-      <div class="sub-form-row">
-        <label class="field field-check"><input id="subChannelEmail" type="checkbox" checked> 每天一封邮件</label>
-        <label class="field field-check"><input id="subChannelAgent" type="checkbox"> 加入 agent 定时提醒</label>
-      </div>
-      <div class="sub-form-actions">
-        <button id="subSubmit" class="sub-btn primary" type="submit">订阅到邮箱</button>
-        <button id="subAnnual" class="sub-btn" type="button">年付 · 通过付费 skill 开通</button>
-      </div>
-      <div id="subStatus" class="sub-status"></div>
-    </form>
-
-    <div id="subManage" class="sub-manage" hidden>
-      <span id="subManageInfo"></span>
-      <button id="subUnsubscribe" class="sub-btn" type="button">退订</button>
-    </div>
   </section>
 
 </section>
