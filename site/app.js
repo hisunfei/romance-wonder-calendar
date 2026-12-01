@@ -1,4 +1,4 @@
-import { buildCalendar, buildEmail, buildAgentPrompt } from '../notify/subscriptions.js';
+import { buildCalendar } from '../notify/subscriptions.js';
 import {
   FLOW_OPTIONS, EXTRA_OPTIONS, AMBIENT_OPTIONS,
   normalizeParams, DEFAULT_PARAMS
@@ -8,6 +8,12 @@ const $ = (id) => document.getElementById(id);
 const SUB_TOKEN_KEY = 'romance_subscription_token';
 const REPO_URL = 'https://github.com/hisunfei/romance-wonder-calendar';
 const AGENT_INSTALL_LINE = `请帮我安装「奇观日历」skill：从 ${REPO_URL} 下载 dist/romance-day.zip，解压到 ~/.workbuddy/skills/romance-day/ 后重启 WorkBuddy；然后每天早上 7:00 运行 node ~/.workbuddy/skills/romance-day/scripts/daily-brief.mjs，把输出作为当天的奇观播报给我。`;
+const INFO_PANELS = ['emailPanel', 'agentPanel', 'sponsorPanel'];
+const PANEL_TRIGGERS = {
+  emailPanel: 'btnSubscribeEmail',
+  agentPanel: 'btnSubscribeAgent',
+  sponsorPanel: 'btnSponsor'
+};
 const state = {
   selectedDate: new Date(),          // 详情当前看哪天
   calendarMonth: new Date(),         // 日历当前显示哪月
@@ -109,7 +115,7 @@ async function init() {
   if (linkToken) {
     try { localStorage.setItem(SUB_TOKEN_KEY, linkToken); } catch {}
     await unsubscribe();
-    showView('detail');
+    toggleInfoPanel('emailPanel');
     return;
   }
   await loadSubscription();
@@ -357,20 +363,10 @@ function renderToday() {
     : '';
 }
 
-function renderSubscribe() {
-  const { def } = getDefinition(state.selectedDate);
-  const email = buildEmail(def);
-  const cal = buildCalendar((date) => state.store?.get(date) || null, 90, new Date());
-  $('subEmailSubject').textContent = email.subject;
-  $('subCalendarCount').textContent = `未来 90 天共 ${cal.count} 个值得记录的日子`;
-}
-
-
 function renderAll() {
   renderCalendar();
   if (state.view === 'detail') {
     renderToday();
-    renderSubscribe();
   }
 }
 
@@ -482,24 +478,20 @@ function renderActions() {
 
 /** 只展开一个信息面板；传入 null 全部关闭 */
 function toggleInfoPanel(which) {
-  const panels = ['agentPanel', 'sponsorPanel'];
-  for (const id of panels) {
+  for (const id of INFO_PANELS) {
     const panel = $(id);
     const open = id === which && panel.hidden;
     panel.hidden = !open;
-    const trigger = id === 'agentPanel' ? $('btnSubscribeAgent') : $('btnSponsor');
-    trigger.setAttribute('aria-expanded', String(open));
+    $(PANEL_TRIGGERS[id]).setAttribute('aria-expanded', String(open));
   }
-  if (which) {
+  if (which && !$(which).hidden) {
     $(which).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
 
-function focusEmailSubscribe() {
-  // 两套视图都可能有订阅表单；确保切到详情再聚焦输入框。
-  if (state.view !== 'detail') openDay(state.selectedDate);
-  $('subEmail').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  setTimeout(() => $('subEmail').focus({ preventScroll: true }), 320);
+function openEmailPanel() {
+  toggleInfoPanel('emailPanel');
+  if (!$('emailPanel').hidden) $('subEmail').focus({ preventScroll: true });
 }
 
 /* ---------------- 交互 ---------------- */
@@ -600,28 +592,15 @@ function bind() {
     toggleParamPanel(true);
   });
 
-  // 订阅与文案
-  $('subEmailCopy').addEventListener('click', (e) => {
-    const email = buildEmail(getDefinition(state.selectedDate).def);
-    copyText(`${email.subject}\n\n${email.text}`, e.currentTarget);
-  });
+  // 订阅闭环（表单在邮箱卡内）
   $('subCalendarDownload').addEventListener('click', downloadCalendar);
-  $('subAgentCopy').addEventListener('click', (e) => {
-    const prompt = buildAgentPrompt(getDefinition(state.selectedDate).def);
-    copyText(prompt, e.currentTarget);
-  });
-
-  // 订阅闭环
   $('subForm').addEventListener('submit', submitSubscription);
   $('subAnnual').addEventListener('click', showAnnualPlaceholder);
   $('subUnsubscribe').addEventListener('click', unsubscribe);
 
-  // 三个行动按钮
-  $('btnSubscribeEmail').addEventListener('click', focusEmailSubscribe);
-  $('btnSubscribeAgent').addEventListener('click', () => {
-    toggleInfoPanel('agentPanel');
-    if (!$('agentPanel').hidden) copyText(AGENT_INSTALL_LINE, $('btnCopyInstall'));
-  });
+  // 三个行动按钮：就地展开对应卡片
+  $('btnSubscribeEmail').addEventListener('click', openEmailPanel);
+  $('btnSubscribeAgent').addEventListener('click', () => toggleInfoPanel('agentPanel'));
   $('btnCopyInstall').addEventListener('click', (e) => copyText(AGENT_INSTALL_LINE, e.currentTarget));
   $('btnSponsor').addEventListener('click', () => toggleInfoPanel('sponsorPanel'));
 
