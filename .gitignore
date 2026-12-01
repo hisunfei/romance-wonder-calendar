@@ -1,0 +1,16 @@
+# 敏感配置与本地订阅数据
+data/mail-config.json
+data/subscriptions.json
+data/delivery-log.json
+data/outbox/
+data/agent-briefs/
+
+# 收款码只在本机网页展示，不进公开仓库
+site/assets/
+
+# 工作区与缓存
+.workbuddy/
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store

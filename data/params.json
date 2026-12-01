@@ -1,0 +1,23 @@
+{
+  "enabledFlows": {
+    "astronomy": true,
+    "solar-term": true,
+    "phenology": true,
+    "classic": true,
+    "tide": true,
+    "city": true,
+    "weather": true,
+    "personal": true
+  },
+  "moonNodes": true,
+  "nearby": true,
+  "pentads": true,
+  "ambientOptions": {
+    "classic:venus": true,
+    "classic:moon-poem": true,
+    "tide:moon-pull": true,
+    "city:night-market": true,
+    "weather:blue-hour": true,
+    "weather:rainbow": true
+  }
+}

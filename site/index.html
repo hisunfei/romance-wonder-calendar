@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奇观日历</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <h1>奇观日历</h1>
+  <p>预测和展示奇观</p>
+</header>
+
+<!-- ============ 三个行动按钮 ============ -->
+<div class="action-bar">
+  <button id="btnSubscribeEmail" class="action-btn primary" type="button">订阅到邮箱</button>
+  <button id="btnSubscribeAgent" class="action-btn" type="button" aria-expanded="false" aria-controls="agentPanel">订阅到 agent 提醒</button>
+  <button id="btnSponsor" class="action-btn" type="button" aria-expanded="false" aria-controls="sponsorPanel">赞赏</button>
+</div>
+
+<!-- agent 安装与点星 -->
+<section id="agentPanel" class="info-panel" hidden>
+  <div class="info-panel-head">
+    <h2>订阅到 agent 提醒</h2>
+    <button class="panel-close" type="button" data-close="agentPanel" aria-label="关闭">×</button>
+  </div>
+  <p class="panel-lead">复制下面这句话发给 WorkBuddy，它会自动安装这个 skill，每天早上 7 点为你播报当天的奇观。</p>
+  <div id="agentInstallLine" class="install-line"></div>
+  <button id="btnCopyInstall" class="sub-btn primary" type="button">复制安装指令</button>
+  <div class="panel-divider"></div>
+  <p class="panel-lead">这个项目开源在 GitHub。如果对你有用，点个星让更多人看到。</p>
+  <a id="starLink" class="sub-btn star-btn" href="https://github.com/hisunfei/romance-wonder-calendar" target="_blank" rel="noopener">在 GitHub 上点星 ★</a>
+</section>
+
+<!-- 赞赏 -->
+<section id="sponsorPanel" class="info-panel" hidden>
+  <div class="info-panel-head">
+    <h2>赞赏</h2>
+    <button class="panel-close" type="button" data-close="sponsorPanel" aria-label="关闭">×</button>
+  </div>
+  <p class="panel-lead">如果每天的奇观让你抬头看过一次天空，欢迎请作者喝杯咖啡。</p>
+  <div class="qr-grid">
+    <figure class="qr-card">
+      <img src="./assets/wechat-pay.JPG" alt="微信收款码">
+      <figcaption>微信</figcaption>
+    </figure>
+    <figure class="qr-card">
+      <img src="./assets/alipay-pay.PNG" alt="支付宝收款码">
+      <figcaption>支付宝</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 日历视图（默认） ============ -->
+<section id="calendarView" class="view">
+  <div class="month-nav">
+    <button id="monthPrev" class="nav-btn" type="button">‹ 上个月</button>
+    <span id="monthLabel" class="month-label">—</span>
+    <div class="nav-right">
+      <button id="paramToggle" class="nav-btn param-toggle" type="button" aria-expanded="false" aria-controls="paramInline">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.54a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.46 9v.04A1.7 1.7 0 0 0 21 10.09h.09a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1.04z"></path></svg>
+        <span id="paramToggleIcon" class="param-toggle-icon">定义参数 ▾</span>
+      </button>
+      <button id="monthToday" class="nav-btn" type="button">回到本月</button>
+      <button id="monthNext" class="nav-btn" type="button">下个月 ›</button>
+    </div>
+  </div>
+
+  <!-- ============ 定义参数（日历上方，可展开） ============ -->
+  <section id="paramInline" class="param-inline" hidden>
+    <div class="param-intro">
+      <span>选择哪些事算特别 · 改动后日历立即更新</span>
+      <button id="paramReset" class="nav-btn" type="button">恢复默认</button>
+    </div>
+    <div class="param-group">
+      <div class="param-group-title">信息流</div>
+      <div id="flowParams" class="param-chips"></div>
+    </div>
+    <div class="param-group">
+      <div class="param-group-title">派生浪漫</div>
+      <div id="extraParams" class="param-chips"></div>
+    </div>
+    <div class="param-group">
+      <div class="param-group-title">背景氛围</div>
+      <div id="ambientParams" class="param-chips"></div>
+    </div>
+    <div id="paramStatus" class="param-status"></div>
+  </section>
+
+  <div class="weekdays">
+    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span>
+    <span class="weekend">六</span><span class="weekend">日</span>
+  </div>
+  <div id="calendar" class="calendar"></div>
+  <div class="cal-legend">
+    <span class="legend-dot"></span> 被点亮的日子 · 点任意一天查看那天的浪漫
+  </div>
+
+</section>
+
+<!-- ============ 单日详情（整页切换） ============ -->
+<section id="detailView" class="view" hidden>
+  <div class="day-nav">
+    <button id="detailBack" class="nav-btn" type="button">‹ 返回日历</button>
+    <span id="dateLabel" class="date-label">—</span>
+    <div class="nav-right">
+      <button id="paramOpenDetail" class="nav-btn" type="button" title="返回日历并调整定义参数">
+        返回日历调参数
+      </button>
+      <button id="navRegen" class="nav-btn" type="button" title="强制重算这一天的定义并覆盖缓存">重新生成</button>
+      <button id="navPrev" class="nav-btn" type="button">前一天</button>
+      <button id="navNext" class="nav-btn" type="button">后一天</button>
+    </div>
+  </div>
+
+  <section class="today-card" id="todayCard">
+    <div id="todayBadge" class="badge">今天的定义</div>
+    <h2 id="todayDefinition" class="definition">—</h2>
+    <div id="todayMeta" class="meta"></div>
+    <div id="todayLayers" class="layers"></div>
+    <div id="todayAlso" class="also"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>订阅</h2>
+      <span>选一种方式，让奇观主动找到你</span>
+    </div>
+    <div class="sub-grid">
+      <article class="sub-card">
+        <div class="sub-name">邮件提醒</div>
+        <div id="subEmailSubject" class="sub-detail">—</div>
+        <button id="subEmailCopy" class="sub-btn" type="button">复制邮件内容</button>
+      </article>
+      <article class="sub-card">
+        <div class="sub-name">添加日历</div>
+        <div id="subCalendarCount" class="sub-detail">—</div>
+        <button id="subCalendarDownload" class="sub-btn" type="button">下载订阅文件</button>
+      </article>
+      <article class="sub-card">
+        <div class="sub-name">加入 agent 定时提醒</div>
+        <div class="sub-detail">复制指令，让 agent 每天早 7 点播报当天的奇观</div>
+        <button id="subAgentCopy" class="sub-btn" type="button">复制 agent 指令</button>
+      </article>
+    </div>
+
+    <form id="subForm" class="sub-form">
+      <div class="sub-form-row">
+        <label class="field">邮箱
+          <input id="subEmail" type="email" required placeholder="you@example.com" autocomplete="email">
+        </label>
+        <label class="field">投递时间
+          <span class="field-static">每天早上 7:00</span>
+        </label>
+      </div>
+      <div class="sub-form-row">
+        <label class="field field-check"><input id="subChannelEmail" type="checkbox" checked> 每天一封邮件</label>
+        <label class="field field-check"><input id="subChannelAgent" type="checkbox"> 加入 agent 定时提醒</label>
+      </div>
+      <div class="sub-form-actions">
+        <button id="subSubmit" class="sub-btn primary" type="submit">订阅到邮箱</button>
+        <button id="subAnnual" class="sub-btn" type="button">年付 · 通过付费 skill 开通</button>
+      </div>
+      <div id="subStatus" class="sub-status"></div>
+    </form>
+
+    <div id="subManage" class="sub-manage" hidden>
+      <span id="subManageInfo"></span>
+      <button id="subUnsubscribe" class="sub-btn" type="button">退订</button>
+    </div>
+  </section>
+
+</section>
+
+<footer id="footer" class="footer">—</footer>
+
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
