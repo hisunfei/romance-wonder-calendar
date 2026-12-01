@@ -22,6 +22,11 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def end_headers(self):
+        # 本地单机部署：禁止启发式缓存，改完前端后普通刷新即可生效
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def do_POST(self):
         parsed = urlparse(self.path)
         if parsed.path == "/api/params":
